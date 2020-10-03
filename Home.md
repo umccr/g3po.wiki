@@ -155,7 +155,7 @@ Please refer to [`g3po` README](https://github.com/umccr/g3po) for more ad-hoc C
 
 **WARNING: YOU SHOULD NOT DO THIS IN PRODUCTION** 
 
-_Updating directly in application database through back-door is known to be resulted in broken system, in general. Unless you completely known what you are doing._ 🤪
+_Updating directly in application database through back-door is known to be resulted in broken system, in general. Unless you completely known what you are doing and side-effect consequences._ 🤪
 
 ```sql
 select * from public.index_record where did='f5f52160-d995-4c8b-8131-a149e5a12069';
