@@ -151,7 +151,11 @@ Please refer to [`g3po` README](https://github.com/umccr/g3po) for more ad-hoc C
 
 ### Using SQL
 
-> 🙋‍♀️   Wait! One more tip! You can also update this blank record directly in the indexd database using ad-hoc query like so.
+> 🙋‍♀️   Wait! One more tip! Though using `g3po` or Gen3 Python SDK or some forms of update through application API call is recommended procedure, you can still update this blank record directly in the indexd database using ad-hoc query like so, since this is **for POC purpose**.
+
+**WARNING: YOU SHOULD NOT DO THIS IN PRODUCTION** 
+
+_Updating directly in application database through back-door is known to be resulted in broken system, in general. Unless you completely known what you are doing._ 🤪
 
 ```sql
 select * from public.index_record where did='f5f52160-d995-4c8b-8131-a149e5a12069';
