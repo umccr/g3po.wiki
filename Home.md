@@ -69,6 +69,8 @@ Welcome to the g3po wiki!
     TOTAL                   | 1
     ```
 
+- Take note of GUID e.g. `... GUID f5f52160-d995-4c8b-8131-a149e5a12069` ☝️
+
 - Check upload bucket using `head-object` query as follow:
     ```
     aws sso login --profile dev
