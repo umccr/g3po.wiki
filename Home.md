@@ -12,7 +12,7 @@ Welcome to the g3po wiki!
 
 > 💁‍♂️ Context: For the purpose of POC, you may be running Gen3 [compose-services](https://github.com/uc-cdis/compose-services) setup. You have configured Fence service for [data file upload to AWS S3 bucket](https://github.com/uc-cdis/compose-services#enabling-data-upload-to-s3) through [gen3-client](https://github.com/uc-cdis/cdis-data-client). This data upload process is also known as Creating a [Blank index record](https://github.com/uc-cdis/indexd#blank-record-creation-in-indexd) for data file upload, which then you [Map My Files](https://gen3.org/resources/user/submit-data/#3-map-uploaded-files-to-a-data-file-node) through WindMill data portal, for graph DD model. Typically this has done at the background through [ssjdispatcher](https://github.com/uc-cdis/ssjdispatcher) -- **S**QS **S**3 **J**ob **D**ispatcher service -- which launch [indexs3client](https://github.com/uc-cdis/indexs3client) update index task as Kubernetes batch job to update the Blank Index record created by [Fence data upload endpoint](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/uc-cdis/fence/master/openapis/swagger.yaml#/data/uploadBlank), that called by `gen3-client upload` command flow. 
 
-> The `ssjdispatcher` service is Kubernetes native setup, hence only avail in [Cloud Automation](https://github.com/uc-cdis/cloud-automation) setup route. So, we shall use `g3po` 🤖 to fill in the shortfall of the upload process flow.
+> The `ssjdispatcher` service is Kubernetes native setup, hence only avail in [Cloud Automation](https://github.com/uc-cdis/cloud-automation) setup route. So, we shall use `g3po` 🤖  to fill in the shortfall of the upload process flow.
 
 - Required `Python >= 3.6`. Optionally you may wish to use Conda environment like so, then please activate it.
     ```
@@ -145,6 +145,29 @@ Welcome to the g3po wiki!
 
 - Please reload _https://[YOUR_GEN3_URL]/submission/files_ Now the uploaded file should change to Ready status. Select and continue with Map Files in WindMill data portal there.
 
-> 🙋‍♂️ Please note that the Blank record update step using `g3po` or through Gen3 Python SDK can be automated, of course. Fork at [ohsu-comp-bio](https://github.com/ohsu-comp-bio/compose-services/blob/onprem/onprem/README.md) does this in polling approach. If AWS is not an issue, then another approach can be Push approach using S3 Event > trigger SQS queue > trigger Lambda function processing as Serverless approach -- which what we do at our [UMCCR data portal](https://github.com/umccr/data-portal-apis) backline data processing is about.
+> 🙋‍♂️  Please note that the Blank record update step using `g3po` or through Gen3 Python SDK can be automated, of course. Fork at [ohsu-comp-bio](https://github.com/ohsu-comp-bio/compose-services/blob/onprem/onprem/README.md) does this in polling approach. If AWS is not an issue, then another approach can be Push approach using S3 Event > trigger SQS queue > trigger Lambda function processing as Serverless approach -- which what we do at our [UMCCR data portal](https://github.com/umccr/data-portal-apis) backline data processing is about.
 
 Please refer to [`g3po` README](https://github.com/umccr/g3po) for more ad-hoc CLI commands to work with Gen3 services, such as out-of-band data ingesting using manifest indexing and mapping to graph data dictionary model, and so on.
+
+### Using SQL
+
+> 🙋‍♀️   Wait! One more tip! You can also update this blank record directly in the indexd database using ad-hoc query like so.
+
+```sql
+select * from public.index_record where did='f5f52160-d995-4c8b-8131-a149e5a12069';
+-- update file size in bytes
+update public.index_record set size=35 where did='f5f52160-d995-4c8b-8131-a149e5a12069';
+
+select * from public.index_record_authz;
+-- update authz
+insert into public.index_record_authz(did, resource) values('f5f52160-d995-4c8b-8131-a149e5a12069', '/programs/umccr/projects/vic');
+
+select * from public.index_record_hash;
+-- update file md5 hash
+insert into public.index_record_hash(did, hash_type, hash_value) values('f5f52160-d995-4c8b-8131-a149e5a12069', 'md5', '64503f07db17f16d48cfb9d8e0553d7b');
+
+select * from public.index_record_url;
+select * from public.index_record_url_metadata;
+-- update urls
+insert into public.index_record_url(did, url) values('f5f52160-d995-4c8b-8131-a149e5a12069', 's3://g3po-gen3-dev/f5f52160-d995-4c8b-8131-a149e5a12069/vic_test1.txt');
+```
